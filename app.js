@@ -1,0 +1,101 @@
+// Configuration: Update this URL to point to your backend API
+const API_BASE_URL = 'http://localhost:80'; // e.g., 'http://YOUR_EC2_IP:80'
+
+document.addEventListener('DOMContentLoaded', () => {
+    const registerForm = document.getElementById('registerForm');
+    const refreshBtn = document.getElementById('refreshBtn');
+    
+    // Load users on initial page load
+    loadUsers();
+
+    // Handle form submission
+    registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        
+        const payload = {
+            name: name,
+            email: email
+        };
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                showMessage('User registered successfully!', 'success');
+                registerForm.reset();
+                loadUsers();
+            } else {
+                const err = await response.json();
+                showMessage(`Error: ${err.message || 'Failed to register user'}`, 'error');
+            }
+        } catch (error) {
+            console.error('Registration error:', error);
+            showMessage('Network error: Could not reach the API.', 'error');
+        }
+    });
+
+    // Handle refresh button click
+    refreshBtn.addEventListener('click', loadUsers);
+});
+
+async function loadUsers() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/list`);
+        if (response.ok) {
+            const users = await response.json();
+            renderUsers(users);
+        } else {
+            console.error('Failed to fetch users');
+        }
+    } catch (error) {
+        console.error('Error fetching users:', error);
+    }
+}
+
+function renderUsers(users) {
+    const tbody = document.getElementById('usersList');
+    tbody.innerHTML = '';
+    
+    if (users.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="2" style="text-align: center;">No users found</td>';
+        tbody.appendChild(tr);
+        return;
+    }
+
+    users.forEach(user => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${escapeHTML(user.name)}</td>
+            <td>${escapeHTML(user.email)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function showMessage(text, type) {
+    const msgDiv = document.getElementById('message');
+    msgDiv.textContent = text;
+    msgDiv.className = type;
+    msgDiv.style.display = 'block';
+    
+    setTimeout(() => {
+        msgDiv.style.display = 'none';
+    }, 5000);
+}
+
+// Basic HTML escaping to prevent XSS
+function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
