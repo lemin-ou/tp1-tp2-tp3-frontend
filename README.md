@@ -1,6 +1,6 @@
-# AWS TP Frontend
+# AWS TP Frontend - Avatar Upload (TP2)
 
-This repository contains the simple frontend application for our AWS Architecture Practical Works.
+This repository contains the frontend application for TP2, supporting image uploads.
 
 ## Setup Instructions
 
