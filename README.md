@@ -1,13 +1,18 @@
-# AWS TP Frontend
+# AWS TP Frontend - IaaS Baseline (TP1)
 
 This repository contains the simple frontend application for our AWS Architecture Practical Works.
 
 ## Setup Instructions
 
-1.  Open the `app.js` file.
-2.  Locate the `API_BASE_URL` variable at the very top of the file.
-3.  Change it to point to your backend API's public URL (e.g., your EC2 instance's public IP address).
+1.  Copy the `config.sample.js` file to `config.js`:
+    ```bash
+    cp config.sample.js config.js
+    ```
+2.  Open the newly created `config.js` file.
+3.  Change the `API_BASE_URL` to point to your backend API's public URL (e.g., your EC2 instance's public IP address).
     ```javascript
-    const API_BASE_URL = 'http://YOUR_EC2_PUBLIC_IP:80';
+    const CONFIG = {
+        API_BASE_URL: 'http://YOUR_EC2_PUBLIC_IP:80'
+    };
     ```
 4.  Open `index.html` directly in your web browser. No server is required.
