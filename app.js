@@ -4,6 +4,7 @@ const API_BASE_URL = 'http://localhost:80'; // e.g., 'http://YOUR_EC2_IP:80'
 document.addEventListener('DOMContentLoaded', () => {
     const registerForm = document.getElementById('registerForm');
     const refreshBtn = document.getElementById('refreshBtn');
+    const submitBtn = document.getElementById('submitBtn');
     const avatarInput = document.getElementById('avatar');
     
     // Load users on initial page load
@@ -21,11 +22,15 @@ document.addEventListener('DOMContentLoaded', () => {
             showMessage('Please select an avatar image.', 'error');
             return;
         }
+        
+        // UI Loading state
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Registering...';
+        submitBtn.disabled = true;
 
         try {
             // Convert file to Base64
             const base64String = await toBase64(file);
-            // Remove the data URL prefix (e.g., "data:image/jpeg;base64,")
             const base64Data = base64String.split(',')[1];
             
             const payload = {
@@ -37,9 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const response = await fetch(`${API_BASE_URL}/register`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
@@ -54,11 +57,18 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error('Registration error:', error);
             showMessage('Network error: Could not reach the API.', 'error');
+        } finally {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
         }
     });
 
     // Handle refresh button click
-    refreshBtn.addEventListener('click', loadUsers);
+    refreshBtn.addEventListener('click', () => {
+        const originalText = refreshBtn.textContent;
+        refreshBtn.textContent = '...';
+        loadUsers().finally(() => refreshBtn.textContent = originalText);
+    });
 });
 
 // Helper function to convert file to Base64
@@ -89,7 +99,7 @@ function renderUsers(users) {
     
     if (users.length === 0) {
         const tr = document.createElement('tr');
-        tr.innerHTML = '<td colspan="3" style="text-align: center;">No users found</td>';
+        tr.innerHTML = '<td colspan="3" style="text-align: center; color: var(--text-muted);">No users found</td>';
         tbody.appendChild(tr);
         return;
     }
@@ -97,9 +107,9 @@ function renderUsers(users) {
     users.forEach(user => {
         const tr = document.createElement('tr');
         
-        let avatarHtml = '<span>No Image</span>';
+        let avatarHtml = '<div class="no-avatar">N/A</div>';
         if (user.userAvatarUrl) {
-            avatarHtml = `<img src="${escapeHTML(user.userAvatarUrl)}" alt="Avatar" class="avatar-img" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2250%22%20height%3D%2250%22%20viewBox%3D%220%200%2050%2050%22%3E%3Crect%20fill%3D%22%23ccc%22%20width%3D%2250%22%20height%3D%2250%22%2F%3E%3Ctext%20fill%3D%22%23999%22%20x%3D%2225%22%20y%3D%2225%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%20text-anchor%3D%22middle%22%20alignment-baseline%3D%22middle%22%3EErr%3C%2Ftext%3E%3C%2Fsvg%3E'"/>`;
+            avatarHtml = `<img src="${escapeHTML(user.userAvatarUrl)}" alt="Avatar" class="avatar-img" onerror="this.outerHTML='<div class=\\'no-avatar\\'>Err</div>'"/>`;
         }
 
         tr.innerHTML = `
