@@ -4,6 +4,7 @@ const API_BASE_URL = 'http://localhost:80'; // e.g., 'http://YOUR_EC2_IP:80'
 document.addEventListener('DOMContentLoaded', () => {
     const registerForm = document.getElementById('registerForm');
     const refreshBtn = document.getElementById('refreshBtn');
+    const submitBtn = document.getElementById('submitBtn');
     
     // Load users on initial page load
     loadUsers();
@@ -15,17 +16,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const name = document.getElementById('name').value;
         const email = document.getElementById('email').value;
         
-        const payload = {
-            name: name,
-            email: email
-        };
+        const payload = { name, email };
+        
+        // UI Loading state
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Registering...';
+        submitBtn.disabled = true;
 
         try {
             const response = await fetch(`${API_BASE_URL}/register`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
@@ -40,11 +41,18 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error('Registration error:', error);
             showMessage('Network error: Could not reach the API.', 'error');
+        } finally {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
         }
     });
 
     // Handle refresh button click
-    refreshBtn.addEventListener('click', loadUsers);
+    refreshBtn.addEventListener('click', () => {
+        const originalText = refreshBtn.textContent;
+        refreshBtn.textContent = '...';
+        loadUsers().finally(() => refreshBtn.textContent = originalText);
+    });
 });
 
 async function loadUsers() {
@@ -67,7 +75,7 @@ function renderUsers(users) {
     
     if (users.length === 0) {
         const tr = document.createElement('tr');
-        tr.innerHTML = '<td colspan="2" style="text-align: center;">No users found</td>';
+        tr.innerHTML = '<td colspan="2" style="text-align: center; color: var(--text-muted);">No users found</td>';
         tbody.appendChild(tr);
         return;
     }
@@ -95,6 +103,7 @@ function showMessage(text, type) {
 
 // Basic HTML escaping to prevent XSS
 function escapeHTML(str) {
+    if (!str) return '';
     const div = document.createElement('div');
     div.textContent = str;
     return div.innerHTML;
