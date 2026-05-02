@@ -1,7 +1,12 @@
-// Configuration: Update this URL to point to your backend API
-const API_BASE_URL = 'http://localhost:80'; // e.g., 'http://YOUR_EC2_IP:80'
-
 document.addEventListener('DOMContentLoaded', () => {
+    // Check if configuration is loaded
+    if (typeof CONFIG === 'undefined' || !CONFIG.API_BASE_URL) {
+        showMessage('Configuration Error: config.js is missing or invalid. Please copy config.sample.js to config.js and configure your API_BASE_URL.', 'error');
+        return;
+    }
+
+    const API_BASE_URL = CONFIG.API_BASE_URL;
+
     const registerForm = document.getElementById('registerForm');
     const refreshBtn = document.getElementById('refreshBtn');
     const submitBtn = document.getElementById('submitBtn');
@@ -69,6 +74,20 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshBtn.textContent = '...';
         loadUsers().finally(() => refreshBtn.textContent = originalText);
     });
+
+    async function loadUsers() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/list`);
+            if (response.ok) {
+                const users = await response.json();
+                renderUsers(users);
+            } else {
+                console.error('Failed to fetch users');
+            }
+        } catch (error) {
+            console.error('Error fetching users:', error);
+        }
+    }
 });
 
 // Helper function to convert file to Base64
@@ -78,20 +97,6 @@ const toBase64 = file => new Promise((resolve, reject) => {
     reader.onload = () => resolve(reader.result);
     reader.onerror = error => reject(error);
 });
-
-async function loadUsers() {
-    try {
-        const response = await fetch(`${API_BASE_URL}/list`);
-        if (response.ok) {
-            const users = await response.json();
-            renderUsers(users);
-        } else {
-            console.error('Failed to fetch users');
-        }
-    } catch (error) {
-        console.error('Error fetching users:', error);
-    }
-}
 
 function renderUsers(users) {
     const tbody = document.getElementById('usersList');
